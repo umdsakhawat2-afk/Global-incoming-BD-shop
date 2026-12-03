@@ -1,0 +1,6 @@
+{
+  "name": "GLOBAL INCOMING BD SHOP",
+  "description": "SHOP • EARN • DIGITAL SERVICES — E-commerce, authorized digital services, micro jobs, and wallet platform powered by Cloud Firestore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

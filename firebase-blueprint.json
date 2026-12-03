@@ -1,0 +1,423 @@
+{
+  "entities": {
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Trusted administrator directory record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile, wallet ledger summary, and referral details.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "address": { "type": "string", "maxLength": 240 },
+        "referralCode": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9_\\-]+$" },
+        "referredBy": { "type": "string", "maxLength": 24 },
+        "walletBalance": { "type": "number" },
+        "totalEarned": { "type": "number" },
+        "totalSpent": { "type": "number" },
+        "tasksCompleted": { "type": "number" },
+        "dailyTargetProgress": { "type": "number" },
+        "lastRewardRef": { "type": "string", "maxLength": 128 },
+        "lastOrderId": { "type": "string", "maxLength": 128 },
+        "lastVerificationId": { "type": "string", "maxLength": 128 },
+        "verificationStatus": { "type": "string", "enum": ["unverified", "pending", "verified"] },
+        "verificationFeePaid": { "type": "number" },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "referralCode", "walletBalance", "totalEarned", "totalSpent", "tasksCompleted", "dailyTargetProgress", "role", "status", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII leaderboard projection for user earnings and completed tasks.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "totalEarned": { "type": "number" },
+        "tasksCompleted": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "totalEarned", "tasksCompleted", "updatedAt"]
+    },
+    "ReferralCodeLookup": {
+      "title": "ReferralCodeLookup",
+      "description": "Non-PII lookup mapping referral codes to owner UIDs.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "ownerUid", "ownerName", "createdAt"]
+    },
+    "ReferralRecord": {
+      "title": "ReferralRecord",
+      "description": "Referral attribution and bonus status record.",
+      "type": "object",
+      "properties": {
+        "referrerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referrerCode": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9_\\-]+$" },
+        "referredUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referredName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "bonusAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "credited", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referrerUid", "referrerCode", "referredUid", "referredName", "bonusAmount", "status", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Product and digital service category metadata.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "type": { "type": "string", "enum": ["product", "service"] },
+        "description": { "type": "string", "maxLength": 240 },
+        "sortOrder": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "type", "sortOrder", "active", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "E-commerce item or legitimate authorized digital service package.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "kind": { "type": "string", "enum": ["product", "service"] },
+        "serviceGroup": { "type": "string", "maxLength": 60 },
+        "price": { "type": "number" },
+        "compareAtPrice": { "type": "number" },
+        "stock": { "type": "number" },
+        "deliveryTime": { "type": "string", "maxLength": 60 },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "features": { "type": "array" },
+        "active": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "category", "kind", "price", "stock", "imageUrl", "description", "features", "active", "featured", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer e-commerce or digital service order.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "customerPhone": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "shippingAddress": { "type": "string", "maxLength": 300 },
+        "serviceTargetLink": { "type": "string", "maxLength": 300 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["wallet", "cod", "mobile_banking"] },
+        "paymentTrxId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending", "processing", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "customerName", "customerPhone", "items", "subtotal", "totalAmount", "paymentMethod", "status", "createdAt", "updatedAt"]
+    },
+    "MicroJob": {
+      "title": "MicroJob",
+      "description": "Micro-earning task across typing, quiz, math, or micro task modules.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "moduleType": { "type": "string", "enum": ["typing", "quiz", "math", "micro_task"] },
+        "description": { "type": "string", "minLength": 4, "maxLength": 1000 },
+        "instructions": { "type": "string", "maxLength": 1000 },
+        "rewardAmount": { "type": "number" },
+        "targetText": { "type": "string", "maxLength": 600 },
+        "quizQuestion": { "type": "string", "maxLength": 300 },
+        "quizOptions": { "type": "array" },
+        "correctOptionIndex": { "type": "number" },
+        "mathExpression": { "type": "string", "maxLength": 120 },
+        "mathAnswer": { "type": "string", "maxLength": 40 },
+        "maxCompletions": { "type": "number" },
+        "completedCount": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "moduleType", "description", "rewardAmount", "maxCompletions", "completedCount", "active", "createdAt", "updatedAt"]
+    },
+    "JobSubmission": {
+      "title": "JobSubmission",
+      "description": "User submission for a micro job, typing task, quiz, or math task.",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "moduleType": { "type": "string", "enum": ["typing", "quiz", "math", "micro_task"] },
+        "proofText": { "type": "string", "maxLength": 1000 },
+        "proofUrl": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "rewardAmount": { "type": "number" },
+        "reviewNote": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "jobTitle", "userId", "userName", "moduleType", "proofText", "status", "rewardAmount", "createdAt", "updatedAt"]
+    },
+    "PromoCode": {
+      "title": "PromoCode",
+      "description": "Give Code Reward campaign created by administrators.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "rewardAmount": { "type": "number" },
+        "maxUses": { "type": "number" },
+        "usedCount": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "title", "rewardAmount", "maxUses", "usedCount", "active", "createdAt"]
+    },
+    "CodeRedemption": {
+      "title": "CodeRedemption",
+      "description": "Idempotency record preventing duplicate code or instant reward claims.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["promo_code", "quiz", "math", "daily_target"] },
+        "rewardAmount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "targetId", "targetType", "rewardAmount", "createdAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Financial transaction entry in a user wallet ledger.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["credit", "debit", "referral", "withdrawal", "purchase", "reward"] },
+        "amount": { "type": "number" },
+        "description": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["completed", "pending", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "amount", "description", "status", "createdAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "User payout request for wallet earnings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["bKash", "Binance", "Nagad", "Rocket", "Bank Transfer"] },
+        "accountNumber": { "type": "string", "minLength": 6, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "amount", "method", "accountNumber", "status", "createdAt", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User-targeted or broadcast notification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "type": { "type": "string", "enum": ["info", "order", "reward", "withdrawal"] },
+        "readBy": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "type", "readBy", "createdAt"]
+    },
+    "BannerAd": {
+      "title": "BannerAd",
+      "description": "Configurable promotional advertisement banner.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "subtitle": { "type": "string", "maxLength": 200 },
+        "imageUrl": { "type": "string", "minLength": 4, "maxLength": 600 },
+        "linkUrl": { "type": "string", "maxLength": 500 },
+        "position": { "type": "string", "enum": ["hero", "mid_catalog", "bottom_showcase"] },
+        "displayOrder": { "type": "number" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "imageUrl", "linkUrl", "position", "displayOrder", "enabled", "createdAt", "updatedAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global platform configuration, referral bonuses, and withdrawal limits.",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tagline": { "type": "string", "maxLength": 120 },
+        "announcementText": { "type": "string", "maxLength": 200 },
+        "announcementEnabled": { "type": "boolean" },
+        "referralBonusAmount": { "type": "number" },
+        "dailyTargetCount": { "type": "number" },
+        "dailyTargetBonus": { "type": "number" },
+        "minWithdrawalAmount": { "type": "number" },
+        "verificationFeeSuggested": { "type": "number" },
+        "verificationSubscriptionEnabled": { "type": "boolean" },
+        "homeTheme": { "type": "string", "enum": ["emerald", "teal", "ocean", "indigo", "crimson", "amber"] },
+        "heroTitle": { "type": "string", "maxLength": 120 },
+        "heroSubtitle": { "type": "string", "maxLength": 240 },
+        "communitySectionTitle": { "type": "string", "maxLength": 80 },
+        "modulesSectionTitle": { "type": "string", "maxLength": 80 },
+        "featuredSectionTitle": { "type": "string", "maxLength": 80 },
+        "communityTiles": { "type": "array" },
+        "moduleTiles": { "type": "array" },
+        "guideModules": { "type": "array" },
+        "payoutBkashNumber": { "type": "string", "maxLength": 40 },
+        "payoutBinanceId": { "type": "string", "maxLength": 80 },
+        "currencySymbol": { "type": "string", "maxLength": 8 },
+        "supportEmail": { "type": "string", "maxLength": 120 },
+        "supportPhone": { "type": "string", "maxLength": 32 },
+        "maintenanceMode": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteName", "tagline", "announcementEnabled", "referralBonusAmount", "dailyTargetCount", "dailyTargetBonus", "minWithdrawalAmount", "currencySymbol", "maintenanceMode", "updatedAt"]
+    },
+    "ReleaseRecord": {
+      "title": "ReleaseRecord",
+      "description": "Official website source release version log.",
+      "type": "object",
+      "properties": {
+        "version": { "type": "string", "minLength": 3, "maxLength": 24 },
+        "notes": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["version", "notes", "createdBy", "createdAt"]
+    },
+    "VerificationPayment": {
+      "title": "VerificationPayment",
+      "description": "Member referral and account verification fee payment record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["wallet", "bKash", "Binance"] },
+        "paymentTrxId": { "type": "string", "maxLength": 80 },
+        "note": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "amount", "paymentMethod", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Trusted administrator directory."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles and wallet accounts."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public non-PII leaderboard entries."
+    },
+    "/referralCodes/{codeId}": {
+      "schema": { "$ref": "#/entities/ReferralCodeLookup" },
+      "description": "Publicly resolvable referral code owner mapping."
+    },
+    "/referrals/{referralId}": {
+      "schema": { "$ref": "#/entities/ReferralRecord" },
+      "description": "Referral tracking and bonus payouts."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Storefront and digital service categories."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Published products and digital services."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer product and digital service orders."
+    },
+    "/jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/MicroJob" },
+      "description": "Micro jobs, typing tasks, quizzes, and math challenges."
+    },
+    "/jobSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/JobSubmission" },
+      "description": "Submitted micro job proofs and reviews."
+    },
+    "/promoCodes/{codeId}": {
+      "schema": { "$ref": "#/entities/PromoCode" },
+      "description": "Redeemable give-code reward campaigns."
+    },
+    "/codeRedemptions/{redemptionId}": {
+      "schema": { "$ref": "#/entities/CodeRedemption" },
+      "description": "Idempotent claim tracking for codes and instant tasks."
+    },
+    "/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "User wallet transaction ledger."
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "User withdrawal payout requests."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Broadcast and user-specific notifications."
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/BannerAd" },
+      "description": "Configurable promotional banners."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Website configuration and referral settings."
+    },
+    "/releases/{releaseId}": {
+      "schema": { "$ref": "#/entities/ReleaseRecord" },
+      "description": "Official source code release version history."
+    },
+    "/verificationPayments/{paymentId}": {
+      "schema": { "$ref": "#/entities/VerificationPayment" },
+      "description": "User verification fee payment submissions and approvals."
+    }
+  }
+}
